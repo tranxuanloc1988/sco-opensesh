@@ -999,7 +999,8 @@ OsDialog {
                         EditorChoiceRow {
                             editor: dialog
                             path: "ssh.waypipe"
-                            visible: dialog.protocol === "ssh"
+                            // Waypipe needs a Wayland session, which macOS never has.
+                            visible: dialog.protocol === "ssh" && Qt.platform.os !== "osx" && Qt.platform.os !== "macos"
                             label: qsTr("Waypipe")
                             options: [{ text: qsTr("Off"), value: false }, { text: qsTr("On"), value: true }]
                             helpText: qsTr("Remote Wayland programs show on this computer's Wayland desktop. Needs waypipe installed here and on the server (Linux).")

@@ -353,6 +353,18 @@ bool FramebufferItemBase::event(QEvent *event)
     return QQuickItem::event(event);
 }
 
+// The code that identifies the key's position: the scan code on Windows, the XKB keycode on
+// X11/Wayland, and the kVK_* virtual keycode on macOS — where nativeScanCode() is the virtual
+// keycode plus one, so nativeVirtualKey() is the right field there.
+static std::uint32_t nativeCode(const QKeyEvent *event)
+{
+#ifdef Q_OS_MACOS
+    return event->nativeVirtualKey();
+#else
+    return event->nativeScanCode();
+#endif
+}
+
 void FramebufferItemBase::keyPressEvent(QKeyEvent *event)
 {
     if (isRelease(event)) {
@@ -360,13 +372,13 @@ void FramebufferItemBase::keyPressEvent(QKeyEvent *event)
         event->accept();
         return;
     }
-    handleKey(event->nativeScanCode(), event->key(), event->text(), true, event->isAutoRepeat());
+    handleKey(nativeCode(event), event->key(), event->text(), true, event->isAutoRepeat());
     event->accept();
 }
 
 void FramebufferItemBase::keyReleaseEvent(QKeyEvent *event)
 {
-    handleKey(event->nativeScanCode(), event->key(), event->text(), false, event->isAutoRepeat());
+    handleKey(nativeCode(event), event->key(), event->text(), false, event->isAutoRepeat());
     event->accept();
 }
 

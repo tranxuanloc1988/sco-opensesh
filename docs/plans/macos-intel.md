@@ -15,27 +15,24 @@ Apple Silicon first).
 | Signing | CI builds unsigned `.app`; **sign on the owner's Mac** via existing `sign_notarize.sh` pipeline. No GitHub signing secrets. |
 | Homebrew | **Out of scope** — `.dmg` + `SHA256SUMS.txt` only. |
 | Distribution | `OpenSesh-<ver>-macos-intel.dmg`, signed + notarized + stapled. |
-| Dev topology | **Build/develop on macOS VM on the Windows host** (owner-supplied, Xcode installed). Real Mac (`192.168.1.174`) used only for final E2E + sign/notarize. CI `macos-15-intel` as independent build check. |
+| Dev topology | **Build/develop on the real Mac via SSH** (`loctran@192.168.1.174`, Intel, macOS 14.8.10, Xcode 15.4, Qt 6.10.3 at `~/Qt`, repo at `~/opensesh`) — owner redirected from the earlier VM idea. CI `macos-15-intel` as independent build check. |
 
 ## Build topology
 
 ```
-Windows host
-└── macOS VM (Intel guest, macOS 13+)
-    ├── Xcode + CLT, aqt Qt 6.10.3, rustup x86_64-apple-darwin
-    └── Phase 0–2: compile, unit tests, offscreen smoke, QML logic
+Windows host (code edits)
+└── ssh → Mac 192.168.1.174 (~/opensesh)
+    ├── Xcode 15.4 + Qt 6.10.3 (~/Qt), rustup x86_64-apple-darwin
+    └── Phase 0–3: compile, unit tests, offscreen smoke, GUI checks,
+        sign + notarize + staple + dmg
 
 GitHub CI (macos-15-intel)
-└── Independent compile/test check per push — catches VM-specific lies
-
-Real Mac 192.168.1.174  (FINAL GATE ONLY)
-└── Metal/Retina rendering, IME, VoiceOver, Gatekeeper,
-    sign + notarize + staple + dmg
+└── Independent compile/test check per push
 ```
 
-**What the VM cannot prove** — deferred to the real-Mac gate, still P0:
-GPU/Metal path (VM uses software rendering), Retina glyph atlas, IME
-behavior, Option accents, VoiceOver, Dock integration feel, Gatekeeper.
+**What the SSH session cannot prove** — needs a person at the Mac's GUI:
+Metal/Retina rendering on screen, IME behavior, Option accents, VoiceOver,
+menu-bar feel, Gatekeeper prompts. Offscreen smoke covers the rest.
 
 **No native Windows cross-compile:** `x86_64-apple-darwin` needs Apple SDK +
 `ld64`. osxcross works only on Linux (WSL possible but cxx-qt+qmake cross is
@@ -115,21 +112,37 @@ Status 2026-12-28 — DONE on the real Mac, pending commit:
 
 ## Phase 2 — Sprint 20: full Mac UX (P0 per owner)
 
-- [ ] ADR: Mac keyboard — Command for app shortcuts (own defaults table,
-      still editable), physical Control → terminal, Option per-side setting,
-      Cmd+click links, system shortcuts untouched
-- [ ] Menu bar from action registry (Qt Quick Controls MenuBar or
-      Qt.labs.platform — check which gives native bar in 6.10)
-- [ ] Native traffic-light window controls, native fullscreen, Dock
-      reopen + Dock menu
+- [x] ADR: Mac keyboard — appended to ADR 0042. `OsAction.macDefaultShortcut`
+      + `platformDefault` (19 actions + pane dirs + tab.goto 1-9 get Mac
+      defaults: Cmd+T/W/D/C/V/F/Q, Cmd+Ctrl+F, Cmd+Opt+Arrows, Meta+Tab/
+      Meta+F6 = physical Control); `takes_terminal_key` swaps Ctrl/Meta on
+      macOS; TabSwitcher follows physical Ctrl; user overrides still win
+- [x] Physical Control → terminal Ctrl: `modifiers_from_qt` swaps the
+      Ctrl/Meta bits on macOS (Command→xterm meta bit, never sent for
+      unbound keys since Cocoa gives empty text for Cmd+key)
+- [x] Menu bar from action registry — `Qt.labs.platform.MenuBar`
+      (`MacMenuBar.qml`, Loader-gated to macOS in Main.qml): File/Edit/View/
+      Terminal/Window menus cover every shortcut-bearing action;
+      Preferences/Quit roles migrate to the app menu; ShortcutHost disabled
+      on macOS (native menus own the keys — avoids QShortcutMap ambiguity)
+- [x] Native titlebar: `auto`→`native` already gives traffic lights;
+      native fullscreen = Cmd+Ctrl+F. Dock: app exits on window close so
+      reopen is N/A; Qt has no Dock-menu API (deferred/out of scope)
 - [ ] Metal/RHI rendering, Retina glyph atlas, font fallback (emoji/CJK)
+      — real-Mac manual check
 - [ ] Input methods (ja/zh/ko), dead keys, Option accents, emoji picker
-- [ ] RDP keyboard from macOS virtual keycodes; Command→Win/Ctrl setting;
-      VNC keysyms checked
-- [ ] XQuartz launchd `DISPLAY` socket parsing; Waypipe hidden; containers
-      via Docker Desktop/OrbStack/colima PATH; `UseKeychain` accepted by
-      ssh_config importer; `~/.putty` importer path
+      — real-Mac manual check (IME plumbing already in terminal_item.cpp)
+- [x] RDP keyboard: `Platform::MacOs` + `kVK_*`→set-1 table in
+      opensesh-rdp-protocol keys.rs; framebuffer_item uses
+      `nativeVirtualKey()` on macOS (nativeScanCode is vk+1); VNC keysyms
+      verified platform-agnostic (Qt key + text)
+- [x] XQuartz `DISPLAY`: parser already accepts launchd socket paths
+      (`/private/tmp/launch-*/...:0`); Waypipe row hidden on macOS
+      (HostEditorDialog); `UseKeychain` already silently accepted by the
+      ssh_config importer (`_ => {}`); `~/.putty/sessions` fallback works
+      (xdg dir missing → `~/.putty/sessions`)
 - [ ] VoiceOver pass; Increase Contrast / Reduce Motion honored
+      — real-Mac manual check
 - [ ] **Done when:** real-Mac manual matrix passes — shortcuts, menus,
       window controls, one IME, VoiceOver
 

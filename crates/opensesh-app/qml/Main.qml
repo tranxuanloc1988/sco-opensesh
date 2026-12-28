@@ -420,6 +420,13 @@ Window {
         window: window
     }
 
+    // The native menu bar; only on macOS (Sprint 20), where the menus also take over the
+    // shortcuts — see MacMenuBar.qml.
+    Loader {
+        active: Qt.platform.os === "osx" || Qt.platform.os === "macos"
+        sourceComponent: MacMenuBar {}
+    }
+
     SmokeTest {
         id: smoke
 

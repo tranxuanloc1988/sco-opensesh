@@ -17,8 +17,14 @@ QtObject {
     property string actionId
     property string text
     property string defaultShortcut
+    // macOS-specific default: Command collides with nothing terminal programs need, so the Mac
+    // defaults follow Mac terminals (Cmd+T, Cmd+W, Cmd+D...), still written in portable notation
+    // ("Ctrl" is Command there). Empty falls back to defaultShortcut.
+    property string macDefaultShortcut
+    readonly property string platformDefault: (Qt.platform.os === "osx" || Qt.platform.os === "macos")
+                                              && macDefaultShortcut.length > 0 ? macDefaultShortcut : defaultShortcut
     readonly property string shortcut: Keybindings.revision >= 0 && actionId.length > 0
-                                       ? Keybindings.shortcut(actionId, defaultShortcut) : defaultShortcut
+                                       ? Keybindings.shortcut(actionId, platformDefault) : platformDefault
     property string category
     property string iconName
     property bool enabled: true

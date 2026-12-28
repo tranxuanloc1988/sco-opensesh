@@ -143,6 +143,7 @@ QtObject {
             actionId: "tab.newLocal"
             text: qsTr("New local terminal tab")
             defaultShortcut: "Ctrl+Shift+T"
+            macDefaultShortcut: "Ctrl+T"
             category: root.categoryTabs
             iconName: "square-terminal"
             onTriggered: root.shell.newTab()
@@ -151,6 +152,7 @@ QtObject {
             actionId: "tab.duplicate"
             text: qsTr("Duplicate tab")
             defaultShortcut: "Ctrl+Shift+D"
+            macDefaultShortcut: "Ctrl+Alt+D"
             category: root.categoryTabs
             iconName: "copy"
             enabled: root.workspace !== null
@@ -169,6 +171,7 @@ QtObject {
             actionId: "tab.reopenClosed"
             text: qsTr("Reopen closed tab")
             defaultShortcut: "Ctrl+Alt+Shift+T"
+            macDefaultShortcut: "Ctrl+Shift+T"
             category: root.categoryTabs
             iconName: "rotate-ccw"
             enabled: WindowRegistry.closedTabs.length > 0
@@ -179,6 +182,7 @@ QtObject {
             actionId: "tab.next"
             text: qsTr("Switch to the previously used tab")
             defaultShortcut: "Ctrl+Tab"
+            macDefaultShortcut: "Meta+Tab"
             category: root.categoryTabs
             iconName: "chevron-right"
             enabled: root.shell.sessionCount > 0
@@ -188,6 +192,7 @@ QtObject {
             actionId: "tab.previous"
             text: qsTr("Switch to the least recently used tab")
             defaultShortcut: "Ctrl+Shift+Tab"
+            macDefaultShortcut: "Meta+Shift+Tab"
             category: root.categoryTabs
             iconName: "chevron-left"
             enabled: root.shell.sessionCount > 0
@@ -198,6 +203,7 @@ QtObject {
             actionId: "tab.nextAlt"
             text: qsTr("Next tab")
             defaultShortcut: "Ctrl+PgDown"
+            macDefaultShortcut: "Meta+PgDown"
             category: root.categoryTabs
             iconName: "chevron-right"
             enabled: root.shell.sessionCount > 0
@@ -207,6 +213,7 @@ QtObject {
             actionId: "tab.previousAlt"
             text: qsTr("Previous tab")
             defaultShortcut: "Ctrl+PgUp"
+            macDefaultShortcut: "Meta+PgUp"
             category: root.categoryTabs
             iconName: "chevron-left"
             enabled: root.shell.sessionCount > 0
@@ -216,6 +223,7 @@ QtObject {
             actionId: "tab.moveLeft"
             text: qsTr("Move tab left")
             defaultShortcut: "Ctrl+Shift+PgUp"
+            macDefaultShortcut: "Meta+Shift+PgUp"
             category: root.categoryTabs
             iconName: "chevron-left"
             enabled: root.shell.currentTab > 1
@@ -225,6 +233,7 @@ QtObject {
             actionId: "tab.moveRight"
             text: qsTr("Move tab right")
             defaultShortcut: "Ctrl+Shift+PgDown"
+            macDefaultShortcut: "Meta+Shift+PgDown"
             category: root.categoryTabs
             iconName: "chevron-right"
             enabled: root.shell.currentTab > 0 && root.shell.currentTab < root.shell.sessionCount
@@ -288,6 +297,7 @@ QtObject {
             actionId: "pane.splitRight"
             text: qsTr("Split right")
             defaultShortcut: "Alt+Shift+="
+            macDefaultShortcut: "Ctrl+D"
             category: root.categoryPanes
             iconName: "columns-2"
             enabled: root.workspace !== null
@@ -297,6 +307,7 @@ QtObject {
             actionId: "pane.splitDown"
             text: qsTr("Split down")
             defaultShortcut: "Alt+Shift+-"
+            macDefaultShortcut: "Ctrl+Shift+D"
             category: root.categoryPanes
             iconName: "rows-2"
             enabled: root.workspace !== null
@@ -306,6 +317,7 @@ QtObject {
             actionId: "pane.close"
             text: qsTr("Close pane")
             defaultShortcut: "Ctrl+Shift+W"
+            macDefaultShortcut: "Ctrl+W"
             category: root.categoryPanes
             iconName: "x"
             enabled: root.workspace !== null
@@ -375,6 +387,7 @@ QtObject {
             actionId: "terminal.copy"
             text: qsTr("Copy")
             defaultShortcut: "Ctrl+Shift+C"
+            macDefaultShortcut: "Ctrl+C"
             category: root.categoryTerminal
             iconName: "copy"
             enabled: root.shell.currentTerminal !== null
@@ -384,6 +397,7 @@ QtObject {
             actionId: "terminal.paste"
             text: qsTr("Paste")
             defaultShortcut: "Ctrl+Shift+V"
+            macDefaultShortcut: "Ctrl+V"
             category: root.categoryTerminal
             enabled: root.shell.currentTerminal !== null
             onTriggered: root.shell.currentTerminal.paste()
@@ -392,6 +406,7 @@ QtObject {
             actionId: "terminal.find"
             text: qsTr("Find in terminal")
             defaultShortcut: "Ctrl+Shift+F"
+            macDefaultShortcut: "Ctrl+F"
             category: root.categoryTerminal
             iconName: "search"
             enabled: root.shell.currentTerminal !== null
@@ -507,6 +522,7 @@ QtObject {
             actionId: "app.fullscreen"
             text: qsTr("Toggle full screen")
             defaultShortcut: "F11"
+            macDefaultShortcut: "Ctrl+Meta+F"
             category: root.categoryView
             iconName: "maximize-2"
             onTriggered: root.shell.toggleFullScreen()
@@ -632,6 +648,7 @@ QtObject {
             actionId: "app.quit"
             text: qsTr("Quit OpenSesh")
             defaultShortcut: "Ctrl+Shift+Q"
+            macDefaultShortcut: "Ctrl+Q"
             category: root.categoryApp
             iconName: "log-out"
             onTriggered: root.window.close()
@@ -658,6 +675,7 @@ QtObject {
             actionId: "focus.nextRegionAlt"
             text: qsTr("Focus the next region")
             defaultShortcut: "Ctrl+F6"
+            macDefaultShortcut: "Meta+F6"
             category: root.categoryView
             showInPalette: false
             onTriggered: root.shell.cycleRegion(1)
@@ -666,6 +684,7 @@ QtObject {
             actionId: "focus.previousRegionAlt"
             text: qsTr("Focus the previous region")
             defaultShortcut: "Ctrl+Shift+F6"
+            macDefaultShortcut: "Meta+Shift+F6"
             category: root.categoryView
             showInPalette: false
             onTriggered: root.shell.cycleRegion(-1)
@@ -765,15 +784,17 @@ QtObject {
         ];
         for (const d of directions) {
             const specs = [
-                { kind: "focus", text: d.focus, shortcut: "Alt+" + d.id },
-                { kind: "resize", text: d.resize, shortcut: "Alt+Shift+" + d.id },
-                { kind: "swap", text: d.swap, shortcut: "" }
+                // Option+Arrow is word-jump in a terminal, so on macOS pane movement adds Command.
+                { kind: "focus", text: d.focus, shortcut: "Alt+" + d.id, macShortcut: "Ctrl+Alt+" + d.id },
+                { kind: "resize", text: d.resize, shortcut: "Alt+Shift+" + d.id, macShortcut: "Ctrl+Alt+Shift+" + d.id },
+                { kind: "swap", text: d.swap, shortcut: "", macShortcut: "" }
             ];
             for (const spec of specs) {
                 ActionRegistry.register(paneComponent.createObject(root, {
                     actionId: "pane." + spec.kind + d.id,
                     text: spec.text,
                     defaultShortcut: spec.shortcut,
+                    macDefaultShortcut: spec.macShortcut,
                     iconName: spec.kind === "swap" ? "arrow-left-right" : d.icon,
                     kind: spec.kind,
                     direction: d.id.toLowerCase()
@@ -785,6 +806,7 @@ QtObject {
                 actionId: "tab.goto" + n,
                 text: n === 9 ? qsTr("Go to the last tab") : qsTr("Go to tab %1").arg(n),
                 defaultShortcut: "Alt+" + n,
+                macDefaultShortcut: "Ctrl+" + n,
                 tabNumber: n
             });
             ActionRegistry.register(action);
@@ -796,7 +818,7 @@ QtObject {
         // The defaults must never clash; the user's own choices are shown in Settings > Shortcuts.
         const seen = {};
         for (const action of ActionRegistry.actions) {
-            const key = action.defaultShortcut.toLowerCase();
+            const key = action.platformDefault.toLowerCase();
             if (key.length === 0)
                 continue;
             if (seen[key])

@@ -183,6 +183,9 @@ impl Keybindings {
 /// combination without Shift on a letter, or a bare key other than a function key. PLAN §6.4:
 /// app shortcuts use Shift or Alt combinations for this reason; the settings page warns about
 /// the others.
+///
+/// On macOS the terminal's Control key arrives as Meta (physical Ctrl) and portable "Ctrl" is
+/// Command, which never reaches the terminal — so the roles of "Ctrl" and "Meta" swap.
 #[must_use]
 pub fn takes_terminal_key(sequence: &str) -> bool {
     let parts: Vec<&str> = sequence.split('+').map(str::trim).collect();
@@ -197,7 +200,12 @@ pub fn takes_terminal_key(sequence: &str) -> bool {
         return !function_key;
     }
     let letter = key.len() == 1 && key.bytes().all(|b| b.is_ascii_alphabetic());
-    (has("Ctrl") || has("Alt")) && !has("Shift") && !has("Meta") && letter
+    let (terminal_mod, app_mod) = if cfg!(target_os = "macos") {
+        ("Meta", "Ctrl")
+    } else {
+        ("Ctrl", "Meta")
+    };
+    (has(terminal_mod) || has("Alt")) && !has("Shift") && !has(app_mod) && letter
 }
 
 #[cfg(test)]
@@ -240,16 +248,23 @@ mod tests {
 
     #[test]
     fn keys_terminal_programs_need() {
-        for taken in [
-            "Ctrl+R",
-            "Ctrl+A",
-            "Alt+B",
-            "Ctrl+Alt+K",
-            "A",
-            "Tab",
-            "Escape",
-        ] {
+        // On macOS physical Control is Meta and "Ctrl" is Command (never reaches the terminal),
+        // so Ctrl/Meta swap roles.
+        let taken_letters = ["Alt+B", "A", "Tab", "Escape"];
+        for taken in taken_letters {
             assert!(takes_terminal_key(taken), "{taken}");
+        }
+        if cfg!(target_os = "macos") {
+            for taken in ["Meta+R", "Meta+A", "Meta+Alt+K"] {
+                assert!(takes_terminal_key(taken), "{taken}");
+            }
+            for free in ["Ctrl+R", "Ctrl+A", "Ctrl+Alt+K", "Ctrl+D"] {
+                assert!(!takes_terminal_key(free), "{free}");
+            }
+        } else {
+            for taken in ["Ctrl+R", "Ctrl+A", "Ctrl+Alt+K"] {
+                assert!(takes_terminal_key(taken), "{taken}");
+            }
         }
         for free in [
             "Ctrl+Shift+R",

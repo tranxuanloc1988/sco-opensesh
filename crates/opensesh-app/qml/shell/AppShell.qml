@@ -1225,11 +1225,11 @@ Item {
             },
             () => {
                 const find = ActionRegistry.find("terminal.find");
-                Keybindings.setShortcut("terminal.find", "Ctrl+Alt+F", find.defaultShortcut);
+                Keybindings.setShortcut("terminal.find", "Ctrl+Alt+F", find.platformDefault);
                 if (find.shortcut !== "Ctrl+Alt+F")
                     smoke.fail("a changed shortcut did not reach its action");
                 Keybindings.reset("terminal.find");
-                if (find.shortcut !== find.defaultShortcut)
+                if (find.shortcut !== find.platformDefault)
                     smoke.fail("a reset shortcut did not go back to the default");
                 TerminalProfiles.deleteProfile(profileId);
                 deadline = Date.now() + timeout;

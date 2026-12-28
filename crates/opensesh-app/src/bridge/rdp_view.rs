@@ -342,6 +342,8 @@ const fn platform() -> Platform {
         Platform::Windows
     } else if cfg!(target_os = "linux") {
         Platform::Xkb
+    } else if cfg!(target_os = "macos") {
+        Platform::MacOs
     } else {
         Platform::Other
     }

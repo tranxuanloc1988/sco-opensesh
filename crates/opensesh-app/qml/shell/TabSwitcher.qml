@@ -20,7 +20,9 @@ T.Popup {
     property int currentIndex: 0
 
     function ctrlHeld() {
-        return (Platform.keyboardModifiers() & Qt.ControlModifier) !== 0;
+        // tab.next is Meta+Tab on macOS (the physical Control key).
+        const modifier = Qt.platform.os === "osx" || Qt.platform.os === "macos" ? Qt.MetaModifier : Qt.ControlModifier;
+        return (Platform.keyboardModifiers() & modifier) !== 0;
     }
 
     function start(step) {

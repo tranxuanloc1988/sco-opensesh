@@ -332,15 +332,28 @@ fn key_char(qt_key: i32) -> Option<char> {
 ///
 /// With `Qt::GroupSwitchModifier` (AltGr on Windows with the `windows:altgr` platform option)
 /// Ctrl and Alt are dropped: the key produced an AltGr character, which is sent as text.
+///
+/// On macOS Qt swaps the roles: `Qt::ControlModifier` is the Command key (app shortcuts; the
+/// terminal never sees it) and `Qt::MetaModifier` is the physical Control key. So `ctrl` is
+/// taken from the Meta bit there and Command lands on `meta` (xterm's Meta/Super bit).
 #[must_use]
 pub fn modifiers_from_qt(qt_modifiers: u32) -> Modifiers {
+    modifiers_from_qt_platform(qt_modifiers, cfg!(target_os = "macos"))
+}
+
+fn modifiers_from_qt_platform(qt_modifiers: u32, macos: bool) -> Modifiers {
     let has = |bit: u32| qt_modifiers & bit != 0;
     let alt_gr = has(qt::GROUP_SWITCH_MODIFIER);
+    let (control, meta) = if macos {
+        (qt::META_MODIFIER, qt::CONTROL_MODIFIER)
+    } else {
+        (qt::CONTROL_MODIFIER, qt::META_MODIFIER)
+    };
     Modifiers {
         shift: has(qt::SHIFT_MODIFIER),
-        ctrl: has(qt::CONTROL_MODIFIER) && !alt_gr,
+        ctrl: has(control) && !alt_gr,
         alt: has(qt::ALT_MODIFIER) && !alt_gr,
-        meta: has(qt::META_MODIFIER),
+        meta: has(meta),
     }
 }
 
@@ -1118,6 +1131,25 @@ mod tests {
         );
         // Keypad is not a modifier for the encoder.
         assert_eq!(modifiers_from_qt(KEYPAD_MODIFIER), Modifiers::NONE);
+        // On macOS physical Control arrives as MetaModifier and Command as ControlModifier.
+        assert_eq!(
+            modifiers_from_qt_platform(META_MODIFIER, true),
+            Modifiers {
+                shift: false,
+                ctrl: true,
+                alt: false,
+                meta: false
+            }
+        );
+        assert_eq!(
+            modifiers_from_qt_platform(CONTROL_MODIFIER, true),
+            Modifiers {
+                shift: false,
+                ctrl: false,
+                alt: false,
+                meta: true
+            }
+        );
     }
 
     fn qt_encode(qt_key: i32, qt_modifiers: u32, text: &str, windows: bool) -> Option<Vec<u8>> {

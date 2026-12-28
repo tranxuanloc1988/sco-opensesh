@@ -41,7 +41,9 @@ SettingsPage {
     readonly property int conflictCount: rows.filter(row => row.conflict).length
 
     title: qsTr("Shortcuts")
-    description: qsTr("Every command and its keyboard shortcut. App shortcuts use Shift or Alt so terminal programs keep keys like Ctrl+A, Ctrl+R or Ctrl+K.")
+    description: Qt.platform.os === "osx" || Qt.platform.os === "macos"
+                 ? qsTr("Every command and its keyboard shortcut. App shortcuts use Command so terminal programs keep keys like Ctrl+A, Ctrl+R or Ctrl+K.")
+                 : qsTr("Every command and its keyboard shortcut. App shortcuts use Shift or Alt so terminal programs keep keys like Ctrl+A, Ctrl+R or Ctrl+K.")
 
     SettingsGroup {
         width: parent.width
@@ -150,7 +152,7 @@ SettingsPage {
                             enabled: !Keybindings.readOnly
                             sequence: row.modelData.action.shortcut
                             Accessible.name: qsTr("Shortcut for %1").arg(row.modelData.action.text)
-                            onSequenceEdited: sequence => Keybindings.setShortcut(row.modelData.action.actionId, sequence, row.modelData.action.defaultShortcut)
+                            onSequenceEdited: sequence => Keybindings.setShortcut(row.modelData.action.actionId, sequence, row.modelData.action.platformDefault)
                         }
 
                         OsIconButton {
@@ -160,8 +162,8 @@ SettingsPage {
                             opacity: row.modelData.custom ? 1 : 0
                             enabled: row.modelData.custom && !Keybindings.readOnly
                             iconName: "rotate-ccw"
-                            toolTip: row.modelData.action.defaultShortcut.length > 0
-                                     ? qsTr("Back to the default (%1)").arg(row.modelData.action.defaultShortcut)
+                            toolTip: row.modelData.action.platformDefault.length > 0
+                                     ? qsTr("Back to the default (%1)").arg(row.modelData.action.platformDefault)
                                      : qsTr("Back to the default (none)")
                             onClicked: Keybindings.reset(row.modelData.action.actionId)
                         }

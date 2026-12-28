@@ -62,7 +62,10 @@ Item {
             context: Qt.WindowShortcut
             // `sequence` (not `sequences`): Qt 6.8 only fills nativeText for a single sequence.
             sequence: modelData.shortcut
-            enabled: modelData.enabled
+            // On macOS the native menus (MacMenuBar) own the keys: a Shortcut with the same
+            // sequence would make both ambiguous. Keeping the disabled Shortcut still gives
+            // nativeText ("⌘T") for the palette and the menus' text.
+            enabled: modelData.enabled && !host.useNativeText
             onActivated: ActionRegistry.trigger(modelData.actionId)
         }
 

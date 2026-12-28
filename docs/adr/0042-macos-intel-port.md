@@ -59,3 +59,16 @@ Facts verified on the build Mac (`loctran@192.168.1.174`, an Intel MacBook Pro):
 - Still open for sprints 20/21: the Mac keyboard model, menu bar, native window
   chrome, IME, VoiceOver, `.app` bundle + `macdeployqt`, signing/notarization, and
   the Homebrew cask (out of scope this round).
+
+## Sprint 20 — keyboard model (added during implementation)
+
+- `OsAction` gains `macDefaultShortcut` + `platformDefault`: the Mac default is
+  written in portable notation ("Ctrl" is Command on macOS), so Cmd+T/Cmd+W/Cmd+D
+  etc. read naturally and user overrides still win via `Keybindings`.
+- The Mac defaults put app shortcuts on Command (which the terminal never sees):
+  Cmd+T new tab, Cmd+W close, Cmd+D/Cmd+Shift+D splits, Cmd+C/V/F copy/paste/find,
+  Cmd+Q quit, Cmd+Ctrl+F fullscreen, Cmd+1-9 tabs, Cmd+Opt+Arrows panes.
+- Physical Control stays with the terminal (SIGINT etc.): sequences that need it
+  use `Meta` (Meta+Tab next tab, Meta+F6 the ADR 0011 focus escape).
+- `takes_terminal_key` swaps Ctrl/Meta roles on macOS — the terminal-stealing
+  modifier there is `Meta`, and "Ctrl" (Command) is always app-safe.
