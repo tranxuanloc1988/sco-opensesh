@@ -4846,6 +4846,29 @@
     </message>
 </context>
 <context>
+    <name>MacMenuBar</name>
+    <message>
+        <source>File</source>
+        <translation type="unfinished">ファイル</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished">編集</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation type="unfinished">表示</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">ターミナル</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <translation type="unfinished">ウィンドウ</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>OpenSesh</source>
@@ -8891,6 +8914,10 @@
     <message>
         <source>Shortcuts</source>
         <translation>ショートカット</translation>
+    </message>
+    <message>
+        <source>Every command and its keyboard shortcut. App shortcuts use Command so terminal programs keep keys like Ctrl+A, Ctrl+R or Ctrl+K.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Every command and its keyboard shortcut. App shortcuts use Shift or Alt so terminal programs keep keys like Ctrl+A, Ctrl+R or Ctrl+K.</source>

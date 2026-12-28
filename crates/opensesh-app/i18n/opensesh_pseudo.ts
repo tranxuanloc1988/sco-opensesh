@@ -4877,6 +4877,29 @@
     </message>
 </context>
 <context>
+    <name>MacMenuBar</name>
+    <message>
+        <source>File</source>
+        <translation>[Fíĺé ~~]</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>[Éďíť ~~]</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>[Víéŵ ~~]</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>[Ťéŕmíñáĺ ~~~]</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <translation>[Ŵíñďöŵ ~~]</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>OpenSesh</source>
@@ -8936,6 +8959,10 @@
     <message>
         <source>Shortcuts</source>
         <translation>[Šĥöŕťçüťš ~~~]</translation>
+    </message>
+    <message>
+        <source>Every command and its keyboard shortcut. App shortcuts use Command so terminal programs keep keys like Ctrl+A, Ctrl+R or Ctrl+K.</source>
+        <translation>[Évéŕý çömmáñď áñď íťš ķéýböáŕď šĥöŕťçüť. Åþþ šĥöŕťçüťš üšé Çömmáñď šö ťéŕmíñáĺ þŕöĝŕámš ķééþ ķéýš ĺíķé Çťŕĺ+Å, Çťŕĺ+Ŕ öŕ Çťŕĺ+Ķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]</translation>
     </message>
     <message>
         <source>Every command and its keyboard shortcut. App shortcuts use Shift or Alt so terminal programs keep keys like Ctrl+A, Ctrl+R or Ctrl+K.</source>
