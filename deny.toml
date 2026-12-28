@@ -26,6 +26,11 @@ ignore = [
     # russh signs with. The vault uses ssh-key 0.6 only to generate, read and convert keys on
     # this computer, never to sign (ADR 0024). Until ssh-key 0.7 is stable.
     { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 only, for local key generation and conversion; no fixed 0.5 release (ADR 0024)" },
+    # aws-smithy-json 0.62.3 (through aws-sdk-s3): skipping an unknown key in an S3 response
+    # can recurse without bound — a malicious S3 server could stack-overflow the client. The
+    # only fixed release needs Rust 1.91; the MSRV pin is 1.89. Client-side DoS via an
+    # untrusted S3 server only. Ignore until the MSRV moves or a 1.89-compatible fix exists.
+    { id = "RUSTSEC-2026-0661", reason = "fixed aws-smithy-json requires Rust 1.91, MSRV is 1.89; client-side DoS via untrusted S3 server only" },
 ]
 
 [licenses]
