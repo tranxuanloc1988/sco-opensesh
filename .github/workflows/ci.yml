@@ -16,6 +16,8 @@
 #             and wayvnc (scripts/vnc-test-servers.sh)
 #   windows - Windows (MSVC) with Qt from aqtinstall: clippy, tests, build, bundled ConPTY, offscreen
 #             smoke test
+#   macos   - macOS Intel (macos-15-intel) with Qt from aqtinstall: clippy, tests, build, RDP
+#             helper, offscreen smoke tests (Sprint 19 / ADR 0042)
 # The smoke tests connect a remote desktop to the RDP test server: `cargo xtask rdp --test-server`
 # builds it, with the helper, next to the app first.
 name: CI
@@ -410,3 +412,46 @@ jobs:
       - name: Gallery smoke test (offscreen)
         timeout-minutes: 3
         run: target/debug/opensesh-app.exe --gallery --smoke-test
+
+  macos:
+    name: macOS (Intel, aqtinstall Qt)
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: mac
+          target: desktop
+          arch: clang_64
+          cache: true
+      # The versioned qmake path makes cxx-qt's build scripts rerun when Qt changes.
+      - name: Point cxx-qt at the installed qmake
+        run: echo "QMAKE=$QT_ROOT_DIR/bin/qmake" >> "$GITHUB_ENV"
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: qt-${{ env.QT_VERSION }}
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --locked --workspace
+      - name: Build the app
+        run: cargo build --locked -p opensesh-app
+      - name: Build the RDP helper and test server
+        timeout-minutes: 20
+        run: cargo xtask rdp --test-server
+      - name: GUI smoke test (offscreen)
+        timeout-minutes: 3
+        run: target/debug/opensesh-app --smoke-test
+      - name: Crash dialog smoke test (offscreen)
+        timeout-minutes: 3
+        run: |
+          report="$RUNNER_TEMP/opensesh-crash-smoke.txt"
+          printf 'OpenSesh crash report (CI smoke test)\n' > "$report"
+          target/debug/opensesh-app --crash-report "$report" --smoke-test
+      - name: Gallery smoke test (offscreen)
+        timeout-minutes: 3
+        run: target/debug/opensesh-app --gallery --smoke-test

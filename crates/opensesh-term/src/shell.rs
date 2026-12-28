@@ -3,7 +3,8 @@
 //!
 //! - **Program:** the user's shell unless the caller names one. Unix: `$SHELL` if executable,
 //!   else the passwd entry, else `/bin/sh`, started as a *non-login* shell (like GNOME Terminal,
-//!   foot and Alacritty). Windows: the absolute path of `pwsh.exe` found on `PATH`, else Windows
+//!   foot and Alacritty) — except on macOS, where it is a *login* shell, like Terminal.app.
+//!   Windows: the absolute path of `pwsh.exe` found on `PATH`, else Windows
 //!   PowerShell, else `%ComSpec%`. Programs are always resolved to an absolute path here: on
 //!   Windows `CreateProcessW` doesn't search `PATH` for them.
 //! - **Directory:** `$HOME` (Unix) or `%USERPROFILE%` (Windows) unless the caller gives an
@@ -140,9 +141,17 @@ pub(crate) fn command_builder(
         Some(program) => resolve_program(program, &builder)?,
         None => default_shell(&builder).ok_or(ShellError::NoShell)?,
     };
-    let argv = builder.get_argv_mut();
-    argv.push(program.clone().into_os_string());
-    argv.extend(command.args.iter().cloned());
+    // macOS runs the user's shell as a *login* shell, like Terminal.app, so `path_helper` and
+    // the profile files run. portable-pty does it for a still-empty argv: it prefixes argv[0]
+    // with `-`. Any pushed argument would turn it into a named program, so caller arguments
+    // (which a default-prog builder ignores anyway) force the explicit path instead.
+    let login_shell =
+        cfg!(target_os = "macos") && command.program.is_none() && command.args.is_empty();
+    if !login_shell {
+        let argv = builder.get_argv_mut();
+        argv.push(program.clone().into_os_string());
+        argv.extend(command.args.iter().cloned());
+    }
 
     let cwd = command
         .cwd
@@ -183,6 +192,15 @@ pub(crate) fn apply_environment(builder: &mut CommandBuilder) {
     builder.env("COLORTERM", COLORTERM);
     builder.env("TERM_PROGRAM", TERM_PROGRAM);
     builder.env("TERM_PROGRAM_VERSION", TERM_PROGRAM_VERSION);
+    // A Finder/Dock launch on macOS carries no locale; the terminal gets a UTF-8 one when
+    // neither launchd nor the imported login-shell environment set any (Sprint 19).
+    if cfg!(target_os = "macos")
+        && builder.get_env("LANG").is_none()
+        && builder.get_env("LC_ALL").is_none()
+        && builder.get_env("LC_CTYPE").is_none()
+    {
+        builder.env("LANG", "en_US.UTF-8");
+    }
     if cfg!(windows) {
         let existing = builder.get_env("WSLENV");
         // A non-UTF-8 WSLENV is left untouched rather than rebuilt.
@@ -387,8 +405,14 @@ mod tests {
         let (builder, program) = command_builder(&ShellCommand::user_shell()).unwrap();
         assert!(program.is_absolute(), "{}", program.display());
         assert!(program.is_file(), "{}", program.display());
-        assert_eq!(builder.get_argv().len(), 1);
-        assert_eq!(builder.get_argv()[0], program.as_os_str());
+        if cfg!(target_os = "macos") {
+            // The login shell is portable-pty's default program: argv stays empty and it
+            // prefixes argv[0] with "-" itself.
+            assert!(builder.get_argv().is_empty());
+        } else {
+            assert_eq!(builder.get_argv().len(), 1);
+            assert_eq!(builder.get_argv()[0], program.as_os_str());
+        }
         if cfg!(windows) {
             let name = program
                 .file_name()

@@ -87,6 +87,15 @@ pub fn detect(
 /// Detects the desktop of the current process.
 #[must_use]
 pub fn detect_current() -> DesktopInfo {
+    // macOS has one desktop: Aqua. None of the XDG variables apply.
+    #[cfg(target_os = "macos")]
+    {
+        return DesktopInfo {
+            name: "macOS".to_owned(),
+            tiling: false,
+        };
+    }
+    #[allow(unreachable_code, reason = "macOS returns above")]
     detect(
         |name| std::env::var(name).ok(),
         |path| std::path::Path::new(path).exists(),
@@ -94,10 +103,12 @@ pub fn detect_current() -> DesktopInfo {
 }
 
 /// Resolves the configured decoration mode for this desktop: `auto` becomes `none` on tiling
-/// compositors (tabs stay, window buttons go) and `custom` elsewhere.
+/// compositors (tabs stay, window buttons go), `native` on macOS (the traffic-light buttons are
+/// the system's own) and `custom` elsewhere.
 #[must_use]
 pub fn effective_decorations(configured: Decorations, desktop: &DesktopInfo) -> Decorations {
     match configured {
+        Decorations::Auto if cfg!(target_os = "macos") => Decorations::Native,
         Decorations::Auto if desktop.tiling => Decorations::None,
         Decorations::Auto => Decorations::Custom,
         other => other,
@@ -179,14 +190,26 @@ mod tests {
             name: "KDE".into(),
             tiling: false,
         };
-        assert_eq!(
-            effective_decorations(Decorations::Auto, &tiling),
-            Decorations::None
-        );
-        assert_eq!(
-            effective_decorations(Decorations::Auto, &floating),
-            Decorations::Custom
-        );
+        if cfg!(target_os = "macos") {
+            // macOS always uses the native traffic-light buttons, tiling desktops aside.
+            assert_eq!(
+                effective_decorations(Decorations::Auto, &tiling),
+                Decorations::Native
+            );
+            assert_eq!(
+                effective_decorations(Decorations::Auto, &floating),
+                Decorations::Native
+            );
+        } else {
+            assert_eq!(
+                effective_decorations(Decorations::Auto, &tiling),
+                Decorations::None
+            );
+            assert_eq!(
+                effective_decorations(Decorations::Auto, &floating),
+                Decorations::Custom
+            );
+        }
         assert_eq!(
             effective_decorations(Decorations::Native, &tiling),
             Decorations::Native

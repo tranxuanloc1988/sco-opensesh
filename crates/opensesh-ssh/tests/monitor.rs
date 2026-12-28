@@ -154,7 +154,7 @@ fn readings_script(count: u32) -> String {
 }
 
 /// One reading of the real command by `shell`, with `path` as `PATH` when given.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn read_once(shell: &std::path::Path, path: Option<&std::path::Path>) -> monitor::Reading {
     let mut command = std::process::Command::new(shell);
     command.arg("-c").arg(readings_script(1));

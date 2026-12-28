@@ -263,7 +263,7 @@ fn count_processes(marker: u32) -> usize {
             .trim()
             .parse()
             .unwrap_or(usize::MAX)
-    } else {
+    } else if cfg!(target_os = "linux") {
         let wanted = format!("sleep\0{marker}\0");
         std::fs::read_dir("/proc")
             .map(|entries| {
@@ -276,6 +276,13 @@ fn count_processes(marker: u32) -> usize {
                     .count()
             })
             .unwrap_or(0)
+    } else {
+        // No /proc (macOS, the BSDs): pgrep -f matches the full command line.
+        let output = std::process::Command::new("pgrep")
+            .args(["-f", &format!("sleep {marker}")])
+            .output()
+            .expect("pgrep");
+        String::from_utf8_lossy(&output.stdout).lines().count()
     }
 }
 

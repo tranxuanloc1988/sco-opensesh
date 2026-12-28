@@ -104,13 +104,26 @@ impl Endpoint {
                 .collect();
             return Self::Namespaced(format!("opensesh-{user}-{tag}"));
         }
-        // The runtime directory is private to the user (XDG); else the data directory, which
-        // OpenSesh keeps private too.
-        let dir = std::env::var_os("XDG_RUNTIME_DIR")
+        // The runtime directory is private to the user (XDG on Linux, TMPDIR on macOS — it is
+        // per-user and much shorter than ~/Library/Application Support, which matters because
+        // sun_path is 104 bytes); else the data directory, which OpenSesh keeps private too.
+        #[cfg(target_os = "macos")]
+        let runtime_dir = std::env::var_os("TMPDIR");
+        #[cfg(not(target_os = "macos"))]
+        let runtime_dir = std::env::var_os("XDG_RUNTIME_DIR");
+        let dir = runtime_dir
             .map(PathBuf::from)
             .filter(|dir| dir.is_absolute() && dir.is_dir())
             .unwrap_or_else(|| paths.data_dir().to_path_buf());
-        Self::Path(dir.join(format!("opensesh-{tag}.sock")))
+        let path = dir.join(format!("opensesh-{tag}.sock"));
+        // A data dir under a long user name can still exceed sun_path (104 bytes on macOS,
+        // 108 on Linux); /tmp is the last resort.
+        let path = if path.as_os_str().len() > 100 {
+            Path::new("/tmp").join(format!("opensesh-{tag}.sock"))
+        } else {
+            path
+        };
+        Self::Path(path)
     }
 
     fn name(&self) -> Result<Name<'_>, IpcError> {

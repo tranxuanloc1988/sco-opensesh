@@ -70,6 +70,10 @@ fn main() -> ExitCode {
         Mode::App | Mode::Gallery | Mode::CrashReport(_) => {}
     }
 
+    // Still the only thread: a Finder/Dock launch on macOS gets launchd's minimal environment;
+    // the login shell's PATH and locale are adopted so spawned programs find the user's tools.
+    platform::import_login_shell_env();
+
     // Owned here, not inside `run`, so the file log is still alive when an error from `run` is
     // logged below.
     let mut log_guard: Option<LogGuard> = None;
