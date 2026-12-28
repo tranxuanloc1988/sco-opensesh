@@ -3109,6 +3109,7 @@ dependencies = [
  "cxx-qt-build",
  "cxx-qt-lib",
  "embed-resource",
+ "libc",
  "opensesh-core",
  "opensesh-import",
  "opensesh-proto-misc",
